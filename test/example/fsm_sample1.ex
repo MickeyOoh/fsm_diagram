@@ -5,39 +5,48 @@ defmodule FsmSample1 do
   use FsmDiagram
 
   def start(fsm_id \\ __MODULE__) do
-    {:ok, _pid} = fsm_start(fsm_id, :init, self())
+    fsm_start(fsm_id, :init, [0])
   end
 
-  def init(pid) do
-    # initialize process
-    send(pid, {:initialized, self(), "finishied init()"})
-    moveto(:ledoff, [])
+  def init(argv) do
+    pid = Process.whereis(:testpid)
+    send(pid, {:init, self(), 0, 0})
+    _init(argv)
   end
-
-  def ledoff(argv) do
-    # turn off led
-    _ledoff(argv)
-  end
-  defp _ledoff(argv) do
-    receive do
-      {:on, _from, _msg, _arg}  -> moveto(:ledon, [0])
-      _ -> _ledoff(argv)
+    defp _init(argv) do
+      receive do
+       {:state1, _from, _msg, _arg}  -> trans_state(__MODULE__, :state1, [0])
+       {:exit, _from, _msg, _arg}  -> func = get_elm(:func)
+                                      {:error, func} 
+        _ -> _init(argv)
+      end
     end
-  end
 
-  def ledon(argv) do
-    # turn on led
-    _ledon(argv)
+  def state1(argv) do
+    pid = Process.whereis(:testpid)
+    send(pid, {:state1, self(), 0, 0})
+    _state1(argv)
   end
-  defp _ledon(argv) do
-    receive do
-      {:off, _from, _msg, _arg} -> moveto(:ledoff, [0])
-      _    -> _ledon(argv)
+    defp _state1(argv) do
+      receive do
+       {:state2, _from, _msg, _arg}  -> trans_state(__MODULE__, :state2, [0])
+       {:exit, _from, _msg, _arg}  -> func = get_elm(:func)
+                                      {:error, func} 
+        _ -> _state1(argv)
+      end
     end
+
+  def state2(argv) do
+    pid = Process.whereis(:testpid)
+    send(pid, {:state2, self(), 0, 0})
+    _state2(argv)
   end
-  
-  defp moveto(func, argv) do
-    func = Function.capture(__MODULE__, func, 1)
-    update_fnc(func, argv)
-  end
+    defp _state2(argv) do
+      receive do
+       {:state1, _from, _msg, _arg}  -> trans_state(__MODULE__, :state1, [0])
+       {:exit, _from, _msg, _arg}  -> func = get_elm(:func)
+                                      {:error, func} 
+        _ -> _state2(argv)
+      end
+    end
 end

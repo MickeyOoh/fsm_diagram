@@ -41,12 +41,20 @@ defmodule FsmDiagram.Fsmlib do
   func.(any()) executes, so append Module.
   the arity of func is fixed one but any()
   """
-  @spec update_fnc(fun(), any()) :: any() 
-  def update_fnc(func, argv) do
+  #@spec update_fnc(fun(), any()) :: any() 
+  #def update_fnc(func, argv) do
+  #  fsm_id = self_fsmid()
+  #  key = {fsm_id, :fsm}
+  #  MemPool.put_mpfelm(key, [{@elmno_func, func}, {@elmno_argv, argv}])
+  #end 
+  @spec trans_state(module(), fun(), any()) :: any() 
+  def trans_state(mod, func, argv) do
+    func = Function.capture(mod, func, 1) # &module().function()
     fsm_id = self_fsmid()
     key = {fsm_id, :fsm}
     MemPool.put_mpfelm(key, [{@elmno_func, func}, {@elmno_argv, argv}])
   end 
+
   @doc """
   put vars into vars data of {fsmid, func, argv, vars} 
   vars data is any() but one 
@@ -93,6 +101,14 @@ defmodule FsmDiagram.Fsmlib do
       :argv -> MemPool.get_mpfelm(key, @elmno_argv)
       :vars -> MemPool.get_mpfelm(key, @elmno_vars)
       _ -> nil
+    end
+  end
+  
+  def is_func(mod, func) do
+    if is_atom(mod) and Code.ensure_loaded?(mod) do
+      if function_exported?(mod, func, 1), do: true, else: false
+    else
+      false
     end
   end
 

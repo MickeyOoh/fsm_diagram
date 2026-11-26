@@ -48,8 +48,9 @@ defmodule TimerMngTest do
     #
     Process.sleep(10)
     lists = TimerMng.get_lists()
-    Logger.debug("timer lists = #{inspect lists}", fsm_diagram: true)
-    
+    #Logger.debug("timer lists = #{inspect lists}", fsm_diagram: true)
+    [pid, _eve, _tim1, _tim2] = List.first(lists) 
+    assert( pid == self())
     sta = timestamp()
     assert(rec_check(eve, time + 50), "#{eve}:#{time}ms -> #{timestamp(sta)}ms")
     

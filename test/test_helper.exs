@@ -3,4 +3,4 @@
 #excluded_files = ["test/fsmlib_test.exs"] 
 #ExUnit.configure(exclude_file_paths: excluded_files)
 
-ExUnit.start()
+ExUnit.start(seed: 0)
